@@ -117,6 +117,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.frontdoor_rules_engines : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_rules_engines : (
         v.rule == null || alltrue([for item in v.rule : (length(item.name) > 0)])
       )
     ])
@@ -165,6 +173,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.frontdoor_rules_engines : (
+        v.rule == null || alltrue([for item in v.rule : (item.action == null || (item.action.request_header == null || alltrue([for item in item.action.request_header : (item.header_action_type == null || (contains(["Append", "Delete", "Overwrite"], item.header_action_type)))])))])
+      )
+    ])
+    error_message = "must be one of: Append, Delete, Overwrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_rules_engines : (
         v.rule == null || alltrue([for item in v.rule : (item.action == null || (item.action.request_header == null || alltrue([for item in item.action.request_header : (item.header_name == null || (length(item.header_name) > 0))])))])
       )
     ])
@@ -177,6 +193,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_rules_engines : (
+        v.rule == null || alltrue([for item in v.rule : (item.action == null || (item.action.response_header == null || alltrue([for item in item.action.response_header : (item.header_action_type == null || (contains(["Append", "Delete", "Overwrite"], item.header_action_type)))])))])
+      )
+    ])
+    error_message = "must be one of: Append, Delete, Overwrite"
   }
   validation {
     condition = alltrue([
@@ -194,6 +218,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
